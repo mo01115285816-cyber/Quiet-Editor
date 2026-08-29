@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-glass-tier="B">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر النصوص — مساحة هادئة للكتابة</title>
+
+    <!-- Google Fonts: Fraunces (Serif) + Inter (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #151515;
+            --surface-card: #201F1D;
+            --text-primary: #F1F0EC;
+            --text-tertiary: #C2C2BA;
+            --text-muted: #888783;
+            --accent: #D77857;
+            --glass-wash: rgba(255, 255, 255, 0.055);
+            --glass-border-bright: rgba(255, 255, 255, 0.12);
+            --glass-border-dark: rgba(0, 0, 0, 0.35);
+            --glass-blur: 28px;
+            --glass-saturate: 160%;
+            --glass-brightness: 1.08;
+            --radius-card: 24px;
+            --radius-pill: 999px;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-sans: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 20px 40px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .glass {
+            position: relative;
+            background: var(--glass-wash);
+            backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+            border-radius: var(--radius-card);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.28),
+                0 0 0 1px var(--glass-border-dark),
+                inset 0 1px 0 var(--glass-border-bright),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+            transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 35%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.10) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        [data-glass-tier="A"] .glass {
+            backdrop-filter: url(#lg-lens);
+            -webkit-backdrop-filter: url(#lg-lens);
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass {
+                background: color-mix(in srgb, var(--surface-card) 88%, transparent);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            }
+            .glass::before {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @media (prefers-reduced-transparency: reduce),
+        (prefers-contrast: more) {
+            .glass {
+                background: var(--surface-card);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .glass::before {
+                display: none;
+            }
+        }
+
+        /* ========== الهيدر ========== */
+        .header {
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 32px;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+
+        .capsule {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--glass-border-dark), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .capsule::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.09) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        .capsule-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.9;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--bg-base);
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .site-name {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .file-name-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 400;
+            font-family: var(--font-sans);
+            letter-spacing: 0.02em;
+            width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: text;
+            padding: 2px 6px;
+            border-radius: 8px;
+            transition: background 0.2s ease, color 0.2s ease;
+            text-align: right;
+            direction: ltr;
+        }
+
+        .file-name-input:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-tertiary);
+        }
+
+        .file-name-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .file-name-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .capsule-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .action-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            position: relative;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0px);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .action-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .action-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .action-btn .icon-copy-check {
+            display: none;
+        }
+
+        .action-btn.copied .icon-copy-default {
+            display: none;
+        }
+        .action-btn.copied .icon-copy-check {
+            display: block;
+            color: var(--accent);
+        }
+
+        .action-btn .btn-label {
+            position: absolute;
+            bottom: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .action-btn:hover .btn-label {
+            opacity: 1;
+        }
+
+        /* ========== القائمة المنسدلة للتنزيل ========== */
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 180px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--glass-border-dark), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 200;
+        }
+
+        .dropdown-menu.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .dropdown-menu::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.08) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+            white-space: nowrap;
+            text-align: right;
+            width: 100%;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .dropdown-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .dropdown-item svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* ========== المحتوى الرئيسي ========== */
+        .main-content {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .editor-card {
+            width: 100%;
+            border-radius: var(--radius-card);
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 580px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .editor-card:focus-within {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--glass-border-dark), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 0 0 2px var(--accent);
+        }
+
+        .editor-textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 580px;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 28px 32px;
+            font-family: var(--font-sans);
+            font-size: 0.98rem;
+            font-weight: 400;
+            line-height: 1.8;
+            color: var(--text-primary);
+            letter-spacing: 0.01em;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .editor-textarea::placeholder {
+            color: var(--text-muted);
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: 0.02em;
+        }
+
+        .editor-textarea:focus {
+            outline: none;
+        }
+
+        .drop-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-card);
+            background: rgba(215, 120, 87, 0.06);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+            border: 2px dashed var(--accent);
+            border-radius: var(--radius-card);
+        }
+
+        .editor-card.dragging .drop-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drop-overlay span {
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--accent);
+            letter-spacing: 0.03em;
+        }
+
+        /* ========== عدادات أسفل البطاقة — زجاجية ========== */
+        .editor-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            margin: 0 16px 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--glass-border-dark), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+            position: relative;
+            z-index: 1;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .editor-footer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.07) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        .editor-footer .counters {
+            display: flex;
+            gap: 16px;
+            font-size: 0.72rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .editor-footer .counters span {
+            white-space: nowrap;
+        }
+
+        .editor-footer .counters .count-number {
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        .editor-footer .status-indicator {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-indicator .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.7;
+        }
+
+        /* ========== Toast ========== */
+        .toast-container {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 12px 24px;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--glass-border-dark), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+            color: var(--text-tertiary);
+            font-size: 0.82rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: auto;
+            text-align: center;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .toast::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.08) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            box-shadow: 0 4px 20px rgba(215, 120, 87, 0.2), 0 0 0 1px rgba(215, 120, 87, 0.4), inset 0 1px 0 var(--glass-border-bright), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+            color: var(--accent);
+        }
+
+        .toast.success {
+            color: var(--text-primary);
+        }
+
+        /* ========== استجابة ========== */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px 12px 32px;
+            }
+
+            .capsule {
+                padding: 8px 12px;
+                gap: 8px;
+                justify-content: center;
+            }
+
+            .capsule-left {
+                gap: 8px;
+            }
+
+            .capsule-right {
+                gap: 4px;
+            }
+
+            .action-btn {
+                width: 34px;
+                height: 34px;
+            }
+
+            .action-btn svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .action-btn .btn-label {
+                display: none;
+            }
+
+            .editor-card {
+                min-height: 440px;
+            }
+
+            .editor-textarea {
+                min-height: 440px;
+                padding: 20px 20px;
+                font-size: 0.9rem;
+            }
+
+            .editor-footer {
+                padding: 10px 14px;
+                margin: 0 10px 10px;
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+                border-radius: 12px;
+            }
+
+            .file-name-input {
+                width: 90px;
+                font-size: 0.7rem;
+            }
+
+            .toast {
+                padding: 10px 18px;
+                font-size: 0.75rem;
+                white-space: normal;
+                max-width: 85vw;
+            }
+
+            .dropdown-menu {
+                min-width: 160px;
+                right: -20px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .capsule-right {
+                gap: 2px;
+            }
+
+            .action-btn {
+                width: 30px;
+                height: 30px;
+            }
+
+            .action-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .site-name {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="capsule glass">
+            <div class="capsule-left">
+                <div class="logo-icon" aria-hidden="true">✎</div>
+                <span class="site-name">محرر هادئ</span>
+                <input type="text" class="file-name-input" id="fileNameInput" placeholder="اسم الملف" autocomplete="off" spellcheck="false" aria-label="اسم الملف">
+            </div>
+
+            <div class="capsule-right">
+                <!-- زر رفع -->
+                <button class="action-btn" id="uploadBtn" title="رفع ملف" aria-label="رفع ملف">
+                    <svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7 8m5-5l5 5"/><path d="M21 15v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/></svg>
+                    <span class="btn-label">رفع</span>
+                </button>
+
+                <!-- زر نسخ -->
+                <button class="action-btn" id="copyBtn" title="نسخ المحتوى" aria-label="نسخ المحتوى">
+                    <svg class="icon-copy-default" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="icon-copy-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span class="btn-label">نسخ</span>
+                </button>
+
+                <!-- زر تنزيل مع قائمة منسدلة -->
+                <button class="action-btn" id="downloadBtn" title="تنزيل الملف" aria-label="تنزيل الملف">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <span class="btn-label">تنزيل</span>
+                </button>
+
+                <!-- القائمة المنسدلة -->
+                <div class="dropdown-menu glass" id="downloadMenu" role="menu">
+                    <button class="dropdown-item" id="downloadMdBtn" role="menuitem">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        تنزيل كـ .md
+                    </button>
+                    <button class="dropdown-item" id="downloadTxtBtn" role="menuitem">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                        تنزيل كـ .txt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <div class="editor-card glass" id="editorCard">
+            <div class="drop-overlay" id="dropOverlay">
+                <span>أفلِت الملف هنا</span>
+            </div>
+
+            <textarea class="editor-textarea" id="editorTextarea" placeholder="ارفع ملفًا نصيًا (.txt أو .md) أو ابدأ الكتابة مباشرة هنا..." spellcheck="false" aria-label="محرر النصوص"></textarea>
+
+            <!-- عدادات زجاجية -->
+            <div class="editor-footer glass">
+                <div class="counters">
+                    <span>أحرف: <span class="count-number" id="charCount">0</span></span>
+                    <span>كلمات: <span class="count-number" id="wordCount">0</span></span>
+                </div>
+                <div class="status-indicator">
+                    <span class="dot"></span>
+                    <span id="statusText">جاهز</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- SVG للانكسار الزجاجي -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="lg-lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+            <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVQAAAA8CAYAAAA5QkI2AAASpklEQVR42u3caWyU5RbAce7NjTEmJhq3REP0gxhFEhNkkUSN4gJqRZRFLAilUCiUlpYu085MZ87snWmHKR0KhUIpCKWyKGhVUAEjJsgiiQmiET9giCRukcTEGGM89z+dQcu+yHCv9Hz4f5l5n2eeF5Jfz9sW+ohIn2xXcq1o2X9EK/8l6iTPv0XFsiwrS/kpjDX1lMCeJgy6HNZlZdNJV4vmXSVacI3o7OtE594gWn6zqONWUVdfQCWxLMvKUn4KURRz4tizAIMWYVErJrVj0+qrswPsJdtozE2iYzhs7vWiU7mJGXeIFt0FpgPAdKBo1SDRmqGi7iGi3mHcjGVZVpbyURBrIpgTw544Bi3AomZMWopNKzCqA6s2YdbGmy4drn97gxGo/wyNvU104p2i+Ry6kBuYww2VPgymw8H0STAdyXT6tGhtDqCSWJZlZSkfBSiEORHsiWFQHIsaMWkhNjVhVCtWrNmCXXuwbSu2bdv1nw7Xv70RqP4zNPY20Ql3iuZz6EJqYgQ3UPowmA4H0yfBdCTT6dOitTl8JZbEsqws5aMAhTAngj0xDIpjUSMmJbAphlVrMGsdZq3HuPexbDum7cG4/QMvjtdx/du7Gacf+5HonDvBdJDoxAdFp3F4EzdSxd2MnM9j/ljR6nFgOoHpNJfHffJODiS2LCtL+ciPNYEUsacOgyJY1IBJCWyKY1EjFi3HrFXYtR7DOrFsJ6a9P/DiYb2oRcPuAlPG5mfvE53woGjeo6IFI3jEHyFaMkZ03ouilXyQG0wmM80A03wwncZ0Oh1QCwCVxLIsK0v5yE8BzAliTwiDIlgUxaR6bJqPUU1Y1YxZrdjVjmGdWPYmpm3Dtl23XByqF7pAh6Qm03tEnxsi+nKHyDslNHc0mE7nEZ+Dlk8BUw7v4GZqZoDpLDAtAlPyzAHTYg6aqsSyLCtLmYyP/JgTwJ4gxbAoiklRbKpv4SpGNWJWM5Ytw7CVWLYM09Zi2zbM25ueVDUrqIPuFx3cD0wHgulDYMjIZTWHSB+m+CUw5YDlcDWoGkT2cG5uxsWNuUvBtAxM54FpeTqxLCvL+TK5kR97AhgUxKIQJoWxqQ6jYlgVx6xG7Epi2BIsW4Fpa7FtM8Ztw7q9mLfv7vNH9bwu6s+m9w8QHT5MdPRTYMqYPHWcaOEkMOUwZTNEK9C/iq8G1RzYyeFd3Ii7AkArwZQxOjJXczjLsrKcL5UjnR8DArAoiEkBbApjVB1WxTCrAbsSGJbEsjZM24BtazFuE9Ztx7wDWHiw3/mhes4L+vUXve9+0UcQ+zlG4gkvKpKbA6aMzlnzwBTxHbM5xGfAOTmwmsPXcBPV3JDnBkSdmVwcyrKs/1Q+ldP5sSiASQFsCmJUGKsimBXFrgYMS2BZEtNasK0N4zqxbjPmfYB9n2Lgof7nRvWsb949RHTA/aIPPSKaQcaYgX3q5zAdl8vQvZK1vIND1aC/i0O4OHAth/dwA15uxutOdbkcxrKs/1S+VH5nfkwKYFMAowJYFcKsCHZFMawcyxKYlsS2JRi3Aus6Ma8L+3Zi4AEs/GLQ2VE96w+g+g0WHTpc9KnnRMdNAFMEb+JkEYd0gaN0FdM/xDlcHrm5cCsHtGcyoHbn4QA987Is6z+cB3MyuJIfowJYFcSsEHZFMCyKZQ2YlsC2JMYtwbqVmLce+97BwN1YeGjw2X9QdUZQ+4aIDnxM9InRoi+w4ctTRQtmihYViZZy1M8oF7tRfTJI9eZANrAsy7pMnUQ/Z2YFV/IDrGEMi2BZFNMasK0R45qxrhXzXsG+1zDwPSzcj4lHhlwgqLcME72HhQ+h8qhXRHPzRaex8exi0XMYi2tZ2X0Ipk6U4bONWYdBtR/Gsqz/M2DPDGwMYFgEyyKYFsW2BoxbgHWL0nE59nVg4BtYuBMTP8fGb4edHtVTJ9PHRd/AgkEsHMkG49A5r1C0kI1LOEANG1VxE2XUax8A1X4oy7L+w3A9DusfqWJaBNtiGBfHuiYsa8G+dgxcj4FOTNyBjYex8Mf0ZHr8VFRPQfVGLrznWdGHWTiaDSaxUQEbzmHjMk6wjA3rs6Dq3c+ASrUsq4AqAdUARkWwrgHzFmJfKwauxsJNmLgDGz/DyB8eOweo140RvT1H9IEJohPzRMcz6uaz0WzYsLSKR30+wAG+ntv9Uxj3XgDVfirLsv5P82VgTaEaxLYwxkWxrgHzGrFvEQa2Y+E6THwHGz/GyK+x8tiIE1E9EdRnRftPYTplwegZoq+ywQw2KkbpeWxcxQfUZDCt5YNtoFqWkeV9oBkBVRHtimLefOxLYuBSLHwFEzdh4w6MPIiVx545A6g3jhG9bazowMmiIwi7TKaTStFZbDSXDSvZuJoPcBmAalkG1RimdeE03br2Y1knsHIxzrVi4SYs3Y2R32Hl8SxTP6hX8uK9E0UfnC761AzR2ZWiCyqYTo1Y7TxrP0X5/28+qI5lqG2/YFmWdYmAej+oRrCvAfNaMWwlZm7FslexuA9L92H3UQz+FTv3odqpQH0n7j+A8UeKcFqGWeXYspT3sJZTuc3t/l4qKDUAqBpQLauSQTVGEft6sLAB+xZi51ps3orRe7D2AJYdw9oT2PZfXu3JqN4ouoRF9+ewlVOZTuNYWMZR3uHU7nB6D3N6U+9v1bKsKxzU7r7rA9jXhPkLsHE5tu7AxkM4fAQLf8XSX7D9dD3/HVRPqJ0g24eZDqP6A+txPAiHn2bR/AxWZTBnKuc1lyO9w+neB1C1H9ayrP7TV1GdDFSDYt8GDFyP6Rux9CBmf4Glv2DhD2z99bb/KOrJoI4X/Y0T/Qixv8SMNnE2v8v5RXyID3CaNnOqD4Kp/RKqZVnX+1NR7Ya+KPZtxsQGTFuH7Z9j52ks/BUrf2LsPzJ84jSoV/e6fjTdhU3/G6sG0LvB8Ticx5g8h8M5uDWZ6bTS5bnVPwio9mNZlvWfB+pN/4OgXv8fhGoGNrcFA3sw/SWsnwzqH8B6lE+vTzjGmVh9CEBPA+wGEFyE6dHMfMiVnM7dEkyNCP/hQDU4l3XTF0D1j6ny/6+w+qhW9F+rr4L6KqA+2gT6PpYemwztO9j1E3Yfxe6fMPQPXq2A+n9tE8Ch0rEeAAAAAElFTkSuQmCC" result="map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="16.20" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+            <feColorMatrix in="dR" type="matrix" result="cR" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="15.00" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+            <feColorMatrix in="dG" type="matrix" result="cG" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="13.80" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+            <feColorMatrix in="dB" type="matrix" result="cB" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+            <feBlend in="cR" in2="cG" mode="screen" result="rg"/>
+            <feBlend in="rg" in2="cB" mode="screen" result="rgb"/>
+            <feGaussianBlur in="rgb" stdDeviation="6" result="soft"/>
+            <feColorMatrix in="soft" type="saturate" values="1.8"/>
+        </filter>
+    </svg>
+
+    <input type="file" id="fileInput" accept=".txt,.md" style="display:none">
+
+    <script>
+        (function() {
+            'use strict';
+
+            // كشف مستوى الدقة
+            function detectTier() {
+                if (!CSS.supports('backdrop-filter', 'blur(1px)') &&
+                    !CSS.supports('-webkit-backdrop-filter', 'blur(1px)')) return 'C';
+                const el = document.createElement('div');
+                el.style.backdropFilter = 'url(#probe)';
+                return el.style.backdropFilter !== '' ? 'A' : 'B';
+            }
+            document.documentElement.dataset.glassTier = detectTier();
+
+            // عناصر DOM
+            const editorCard = document.getElementById('editorCard');
+            const editorTextarea = document.getElementById('editorTextarea');
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const downloadMenu = document.getElementById('downloadMenu');
+            const downloadMdBtn = document.getElementById('downloadMdBtn');
+            const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+            const fileNameInput = document.getElementById('fileNameInput');
+            const charCount = document.getElementById('charCount');
+            const wordCount = document.getElementById('wordCount');
+            const statusText = document.getElementById('statusText');
+            const toastContainer = document.getElementById('toastContainer');
+            const dropOverlay = document.getElementById('dropOverlay');
+
+            // حالة
+            let copiedTimeout = null;
+            let menuOpen = false;
+
+            // Toast
+            function showToast(message, type) {
+                const toast = document.createElement('div');
+                toast.className = 'toast glass';
+                if (type === 'error') toast.classList.add('error');
+                if (type === 'success') toast.classList.add('success');
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                requestAnimationFrame(() => toast.classList.add('show'));
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 400);
+                }, 2500);
+            }
+
+            // تحديث العدادات
+            function updateCounters() {
+                const text = editorTextarea.value;
+                charCount.textContent = text.length;
+                const words = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
+                wordCount.textContent = words;
+            }
+
+            // التحقق من الامتداد
+            function isAllowedExtension(filename) {
+                const ext = filename.split('.').pop().toLowerCase();
+                return ext === 'txt' || ext === 'md';
+            }
+
+            // قراءة الملف
+            function handleFile(file) {
+                if (!file) return;
+                if (!isAllowedExtension(file.name)) {
+                    showToast('يُسمح فقط بملفات .txt أو .md', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    editorTextarea.value = e.target.result;
+                    // استخراج الاسم بدون الامتداد ووضعه في حقل الإدخال
+                    const baseName = file.name.replace(/\.[^.]+$/, '');
+                    fileNameInput.value = baseName;
+                    updateCounters();
+                    statusText.textContent = 'تم تحميل الملف';
+                    showToast('تم تحميل الملف بنجاح', 'success');
+                };
+                reader.onerror = function() {
+                    showToast('تعذّر قراءة الملف', 'error');
+                };
+                reader.readAsText(file);
+            }
+
+            // النسخ
+            async function copyToClipboard() {
+                const text = editorTextarea.value;
+                if (!text.trim()) {
+                    showToast('لا يوجد محتوى للنسخ', 'error');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyBtn.classList.add('copied');
+                    statusText.textContent = 'تم النسخ';
+                    showToast('تم نسخ المحتوى', 'success');
+                    if (copiedTimeout) clearTimeout(copiedTimeout);
+                    copiedTimeout = setTimeout(() => {
+                        copyBtn.classList.remove('copied');
+                        statusText.textContent = 'جاهز';
+                    }, 2000);
+                } catch (err) {
+                    try {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = text;
+                        textarea.style.position = 'fixed';
+                        textarea.style.opacity = '0';
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        copyBtn.classList.add('copied');
+                        statusText.textContent = 'تم النسخ';
+                        showToast('تم نسخ المحتوى', 'success');
+                        if (copiedTimeout) clearTimeout(copiedTimeout);
+                        copiedTimeout = setTimeout(() => {
+                            copyBtn.classList.remove('copied');
+                            statusText.textContent = 'جاهز';
+                        }, 2000);
+                    } catch (fallbackErr) {
+                        showToast('تعذّر النسخ — تحقق من أذونات المتصفح', 'error');
+                    }
+                }
+            }
+
+            // التصدير
+            function exportFile(extension) {
+                const text = editorTextarea.value;
+                if (!text.trim()) {
+                    showToast('لا يوجد محتوى للتصدير', 'error');
+                    return;
+                }
+                const baseName = fileNameInput.value.trim() || 'document';
+                const filename = baseName + '.' + extension;
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                statusText.textContent = 'تم التصدير';
+                showToast('تم تنزيل الملف', 'success');
+                setTimeout(() => {
+                    if (statusText.textContent === 'تم التصدير') statusText.textContent = 'جاهز';
+                }, 2000);
+                closeMenu();
+            }
+
+            // القائمة المنسدلة
+            function toggleMenu() {
+                if (menuOpen) {
+                    closeMenu();
+                } else {
+                    downloadMenu.classList.add('open');
+                    menuOpen = true;
+                }
+            }
+
+            function closeMenu() {
+                downloadMenu.classList.remove('open');
+                menuOpen = false;
+            }
+
+            // أحداث السحب والإفلات
+            let dragCounter = 0;
+            editorCard.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter++;
+                editorCard.classList.add('dragging');
+            });
+            editorCard.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+            editorCard.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    editorCard.classList.remove('dragging');
+                }
+            });
+            editorCard.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter = 0;
+                editorCard.classList.remove('dragging');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) handleFile(files[0]);
+            });
+            document.addEventListener('dragover', e => e.preventDefault());
+            document.addEventListener('drop', e => e.preventDefault());
+
+            // زر الرفع
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', function(e) {
+                if (fileInput.files.length > 0) {
+                    handleFile(fileInput.files[0]);
+                    fileInput.value = '';
+                }
+            });
+
+            // أزرار
+            copyBtn.addEventListener('click', copyToClipboard);
+            downloadBtn.addEventListener('click', toggleMenu);
+            downloadMdBtn.addEventListener('click', () => exportFile('md'));
+            downloadTxtBtn.addEventListener('click', () => exportFile('txt'));
+
+            // إغلاق القائمة عند النقر خارجها
+            document.addEventListener('click', function(e) {
+                if (!downloadBtn.contains(e.target) && !downloadMenu.contains(e.target)) {
+                    closeMenu();
+                }
+            });
+
+            // إغلاق القائمة بمفتاح Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeMenu();
+            });
+
+            // الكتابة المباشرة
+            editorTextarea.addEventListener('input', function() {
+                updateCounters();
+                if (statusText.textContent === 'فارغ' && editorTextarea.value !== '') {
+                    statusText.textContent = 'كتابة مباشرة';
+                }
+            });
+
+            // التهيئة
+            updateCounters();
+            statusText.textContent = 'فارغ';
+            fileNameInput.value = '';
+        })();
+    </script>
+</body>
+</html>
